@@ -58,10 +58,10 @@ export const checkResult_ = (result) => {
             return '闲对';
             break;
         case 32:
-            return '幸运6_2';
+            return '小六';
             break;
         case 64:
-            return '幸运6_3';
+            return '大六';
             break;
         case 128:
             return '完美';
@@ -83,10 +83,12 @@ export const checkResult = (code) => {
         [4, '和'],
         [8, '庄对'],
         [16, '闲对'],
-        [32, '幸运6_2'],
-        [64, '幸运6_3'],
+        [32, '小六'],
+        [64, '大六'],
         [128, '完美'],
-        [256, '任意对']
+        [256, '任意对'],
+        [2048, '龙7'],
+        [4096, '熊8']
     ];
 
     return map

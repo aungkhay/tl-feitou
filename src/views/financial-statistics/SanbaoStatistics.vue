@@ -141,8 +141,14 @@
                     <td>{{ summary.sb }}</td>
                     <td>{{ summary.sb_yl }}</td>
                     <td>{{ summary.l }}</td>
+                    <td>{{ summary.r }}</td>
+                    <td>{{ summary.a }}</td>
+                    <td>{{ summary.b }}</td>
                     <td>{{ summary.m }}</td>
                     <td>{{ summary.l_yl }}</td>
+                    <td>{{ summary.r_yl }}</td>
+                    <td>{{ summary.a_yl }}</td>
+                    <td>{{ summary.b_yl }}</td>
                     <td>{{ summary.m_yl }}</td>
                     <td>{{ summary.company_yl }}</td>
                 </tr>
@@ -179,9 +185,15 @@ const headers = ref([
     { title: '工作日', value: 'stat_date', minWidth: 100 },
     { title: '三宝总投注分', value: 'sb', minWidth: 80 },
     { title: '三宝选手赢亏分', value: 'sb_yl', minWidth: 80 },
-    { title: '幸运6总投注分', value: 'l', minWidth: 80 },
+    { title: '小六总投注分', value: 'l', minWidth: 80 },
+    { title: '大六总投注分', value: 'r', minWidth: 80 },
+    { title: '龙7总投注分', value: 'a', minWidth: 80 },
+    { title: '熊8总投注分', value: 'b', minWidth: 80 },
     { title: '完美(双)总投注分', value: 'm', minWidth: 80 },
-    { title: '幸运6选手赢亏', value: 'l_yl', minWidth: 80 },
+    { title: '小六选手赢亏', value: 'l_yl', minWidth: 80 },
+    { title: '大六选手赢亏', value: 'r_yl', minWidth: 80 },
+    { title: '龙7选手赢亏', value: 'a_yl', minWidth: 80 },
+    { title: '熊8选手赢亏', value: 'b_yl', minWidth: 80 },
     { title: '完美(双)选手赢亏', value: 'm_yl', minWidth: 80 },
     { title: '公司利润', value: 'company_yl', minWidth: 80 }
 ]);
@@ -189,12 +201,18 @@ const summary = ref({
     sb: 0,
     sb_yl: 0,
     l: 0,
+    r: 0,
+    a: 0,
+    b: 0,
     k: 0,
     m: 0,
     k_yl: 0,
     q_yl: 0,
     q: 0,
     l_yl: 0,
+    r_yl: 0,
+    a_yl: 0,
+    b_yl: 0,
     m_yl: 0,
     company_yl: 0
 })
@@ -260,9 +278,15 @@ const exportTable = async () => {
                 '工作日': appContext.config.globalProperties.$filters.formatDate(item.stat_date),
                 '三宝总投注分': item.sb,
                 '三宝选手赢亏分': item.sb_yl,
-                '幸运6(单)总投注分': item.l,
+                '小六(单)总投注分': item.l,
+                '大六(单)总投注分': item.r,
+                '龙7(单)总投注分': item.a,
+                '熊8(单)总投注分': item.b,
                 '完美(双)总投注分': item.m,
-                '幸运6(单)选手赢亏': item.l_yl,
+                '小六(单)选手赢亏': item.l_yl,
+                '大六(单)选手赢亏': item.r_yl,
+                '龙7(单)选手赢亏': item.a_yl,
+                '熊8(单)选手赢亏': item.b_yl,
                 '完美(双)选手赢亏': item.m_yl,
                 '公司利润': item.company_yl
             }));

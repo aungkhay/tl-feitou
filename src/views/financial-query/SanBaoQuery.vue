@@ -149,12 +149,18 @@
                     <td>{{ summary.total_zd }}</td> 
                     <td>{{ summary.total_h }}</td> 
                     <td>{{ summary.total_l }}</td> 
+                    <td>{{ summary.total_r }}</td>
+                    <td>{{ summary.total_a }}</td>
+                    <td>{{ summary.total_b }}</td>
                     <td>{{ summary.total_m }}</td> 
                     <td></td>
                     <td>{{ summary.total_xd_yl }}</td> 
                     <td>{{ summary.total_zd_yl }}</td> 
                     <td>{{ summary.total_h_yl }}</td> 
-                    <td>{{ summary.total_l_yl }}</td> 
+                    <td>{{ summary.total_l_yl }}</td>
+                    <td>{{ summary.total_r_yl }}</td>
+                    <td>{{ summary.total_a_yl }}</td>
+                    <td>{{ summary.total_b_yl }}</td> 
                     <td>{{ summary.total_m_yl }}</td> 
                     <td>{{ summary.total_yl }}</td> 
                 </tr>
@@ -192,13 +198,19 @@ const headers = ref([
     { title: '闲对(虎单)', value: 'xd', minWidth: 60 },
     { title: '庄对(龙单)', value: 'zd', minWidth: 60 },
     { title: '和', value: 'h', minWidth: 60 },
-    { title: '幸运6', value: 'l', minWidth: 60 },
+    { title: '小六', value: 'l', minWidth: 60 },
+    { title: '大六', value: 'r', minWidth: 60 },
+    { title: '龙7', value: 'a', minWidth: 60 },
+    { title: '熊8', value: 'b', minWidth: 60 },
     { title: '完美(虎双)', value: 'm', minWidth: 60 },
     { title: '开奖结果', value: 'kj', minWidth: 100 },
     { title: '闲对(虎单)输赢', value: 'xd_yl', minWidth: 80 },
     { title: '庄对(龙单)输赢', value: 'zd_yl', minWidth: 80 },
     { title: '和输赢', value: 'h_yl', minWidth: 80 },
-    { title: '幸运6输赢', value: 'l_yl', minWidth: 80 },
+    { title: '小六输赢', value: 'l_yl', minWidth: 80 },
+    { title: '大六输赢', value: 'r_yl', minWidth: 80 },
+    { title: '龙7输赢', value: 'a_yl', minWidth: 80 },
+    { title: '熊8输赢', value: 'b_yl', minWidth: 80 },
     { title: '完美(虎双)输赢', value: 'm_yl', minWidth: 80 },
     { title: '本局输赢', value: 'yl', minWidth: 80 },
     // { title: '备注', value: 'remark', minWidth: 150 }
@@ -220,6 +232,12 @@ const summary = ref({
     total_k_yl: 0,
     total_l: 0,
     total_l_yl: 0,
+    total_r: 0,
+    total_r_yl: 0,
+    total_a: 0,
+    total_a_yl: 0,
+    total_b: 0,
+    total_b_yl: 0,
     total_m: 0,
     total_m_yl: 0,
     total_q: 0,
@@ -286,13 +304,19 @@ const exportTable = async () => {
                 '闲对(虎单)': item.xd,
                 '庄对(龙单)': item.zd,
                 '和': item.h,
-                '幸运6': item.l,
+                '小六': item.l,
+                '大六' : item.r,
+                '龙7' : item.a,
+                '熊8' : item.b,
                 '完美(虎双)': item.m,
                 '开奖结果': item.kj,
                 '闲对(虎单)输赢': item.xd_yl,
                 '庄对(龙单)输赢': item.zd_yl,
                 '和输赢': item.h_yl,
-                '幸运6输赢': item.l_yl,
+                '小六输赢': item.l_yl,
+                '大六输赢': item.r_yl,
+                '龙7输赢': item.a_yl,
+                '熊8输赢': item.b_yl,
                 '完美(虎双)输赢': item.m_yl,
                 '幸运7输赢': item.q_yl,
                 '本局输赢': item.yl

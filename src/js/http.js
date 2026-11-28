@@ -7,9 +7,9 @@ const isProd = import.meta.env.VITE_IS_PROD === 'true';
 
 let BASEURL = '/';
 if (isProd && isElectron) {
-    BASEURL = import.meta.env.VITE_PROD_BASE_URL;
-} else if (isElectron) {
     BASEURL = import.meta.env.VITE_BASE_URL;
+} else if (isElectron) {
+    BASEURL = import.meta.env.VITE_PROD_BASE_URL;
 }
 let API = axios.create({
     baseURL: BASEURL,

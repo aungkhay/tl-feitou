@@ -108,7 +108,6 @@
                     <td>{{ summary.total_xd }}</td>
                     <td>{{ summary.total_zd }}</td>
                     <td>{{ summary.total_l }}</td>
-                    <td>{{ summary.total_r }}</td>
                     <td>{{ summary.total_a }}</td>
                     <td>{{ summary.total_b }}</td>
                     <td>{{ summary.total_m }}</td>
@@ -182,8 +181,7 @@ const headers = ref([
     { title: '庄', value: 'z', minWidth: 60 },
     { title: '闲对', value: 'xd', minWidth: 60 },
     { title: '庄对', value: 'zd', minWidth: 60 },
-    { title: '小六', value: 'l', minWidth: 60 },
-    { title: '大六', value: 'r', minWidth: 60 },
+    { title: '幸运6', value: 'l', minWidth: 60 },
     { title: '龙7', value: 'a', minWidth: 60 },
     { title: '熊8', value: 'b', minWidth: 60 },
     { title: '完美', value: 'm', minWidth: 60 },
@@ -194,9 +192,9 @@ const headers = ref([
     { title: '个庄对', value: 'g_zd', minWidth: 60 },
     { title: '个和', value: 'g_h', minWidth: 60 },
     { title: '庄闲对冲', value: 'zxdc', minWidth: 60 },
-    { title: '个人小六', value: 'g_l', minWidth: 70 },
+    { title: '个人幸运6', value: 'g_l', minWidth: 70 },
     { title: '台庄闲', value: 'tzx', minWidth: 60 },
-    { title: '台三宝+小六', value: 'tsbl', minWidth: 80 },
+    { title: '台三宝+幸运6', value: 'tsbl', minWidth: 80 },
     { title: '零头', value: 'lt', minWidth: 60 },
     { title: '上盘', value: 'sp', minWidth: 60 },
     { title: '上盘买', value: 'spm', minWidth: 60 },
@@ -221,7 +219,6 @@ const summary = ref({
     total_zd: 0,
     total_xd: 0,
     total_l: 0,
-    total_r: 0,
     total_a: 0,
     total_b: 0,
     total_m: 0,
@@ -318,8 +315,7 @@ const exportTable = async () => {
                 '庄': item.z,
                 '闲对': item.xd,
                 '庄对': item.zd,
-                '小六': item.l,
-                '大六': item.r,
+                '幸运6': item.l,
                 '龙7': item.a,
                 '熊8': item.b,
                 '完美': item.m,
@@ -330,9 +326,9 @@ const exportTable = async () => {
                 '个庄对': item.g_zd,
                 '个和': item.g_h,
                 '庄闲对冲': item.zxdc,
-                '个人小六': item.g_l,
+                '个人幸运6': item.g_l,
                 '台庄闲': item.tzx,
-                '台三宝+小六': item.tsbl,
+                '台三宝+幸运6': item.tsbl,
                 '零头': item.lt,
                 '上盘': item.sp,
                 '上盘买': item.spm,

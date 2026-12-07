@@ -23,8 +23,8 @@
                                         <th style="min-width: 70px;">闲对</th>
                                         <th style="min-width: 70px;">庄对</th>
                                         <th>和</th>
-                                        <th style="min-width: 80px;">小六</th>
-                                        <th style="min-width: 80px;">大六</th>
+                                        <th style="min-width: 80px;">幸运6(2点)</th>
+                                        <th style="min-width: 80px;">幸运6(3点)</th>
                                         <th style="min-width: 80px;">龙7</th>
                                         <th style="min-width: 80px;">熊8</th>
                                         <th style="min-width: 70px;">完美</th>

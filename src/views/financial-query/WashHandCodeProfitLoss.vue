@@ -238,7 +238,7 @@
                         />
                         <v-text-field
                             v-model="selectedRow.xml_sb"
-                            label="三宝+大小六+对子洗码"
+                            label="三宝+幸运6+对子洗码"
                         />
                         <v-text-field
                             v-model="selectedRow.zx_yl"
@@ -246,7 +246,7 @@
                         />
                         <v-text-field
                             v-model="selectedRow.sb_yl"
-                            label="三宝+大小六+对子"
+                            label="三宝+幸运6+对子"
                         />
                         <v-text-field
                             v-model="selectedRow.yxxz"

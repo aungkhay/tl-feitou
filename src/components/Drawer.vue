@@ -290,6 +290,12 @@ const drawerItems = ref([
         isSelected: false,
     },
     {
+        title: '机器人',
+        icon: 'mdi-account-group',
+        routeName: 'Bot',
+        isSelected: false,
+    },
+    {
         title: 'IP白名单',
         icon: 'mdi-shield-account',
         routeName: 'IPWhiteList',

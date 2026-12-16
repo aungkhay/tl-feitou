@@ -250,6 +250,12 @@ const routes = [
                 meta: { title: '代理会员明细' }
             },
             {
+                path: 'bot',
+                name: 'Bot',
+                component: () => import('../views/BotManagement.vue'),
+                meta: { title: '机器人' }
+            },
+            {
                 path: 'ip-white-list',
                 name: 'IPWhiteList',
                 component: () => import('../views/IPWhiteList.vue'),

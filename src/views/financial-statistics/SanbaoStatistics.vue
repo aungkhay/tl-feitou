@@ -188,13 +188,13 @@ const headers = ref([
     { title: '小老虎总投注分', value: 'l', minWidth: 80 },
     { title: '大老虎总投注分', value: 'k', minWidth: 80 },
     { title: '完美(双)总投注分', value: 'm', minWidth: 80 },
-    { title: '幸运7总投注分', value: 'q', minWidth: 80 },
-    { title: '幸运7A总投注分', value: 'a', minWidth: 80 },
+    { title: '超级幸运7总投注分', value: 'q', minWidth: 80 },
+    { title: '幸运7总投注分', value: 'a', minWidth: 80 },
     { title: '小老虎选手赢亏', value: 'l_yl', minWidth: 80 },
     { title: '大老虎选手赢亏', value: 'k_yl', minWidth: 80 },
     { title: '完美(双)选手赢亏', value: 'm_yl', minWidth: 80 },
-    { title: '幸运7赢亏', value: 'q_yl', minWidth: 80 },
-    { title: '幸运7A赢亏', value: 'a_yl', minWidth: 80 },
+    { title: '超级幸运7赢亏', value: 'q_yl', minWidth: 80 },
+    { title: '幸运7赢亏', value: 'a_yl', minWidth: 80 },
     { title: '公司利润', value: 'company_yl', minWidth: 80 }
 ]);
 const summary = ref({
@@ -276,13 +276,13 @@ const exportTable = async () => {
                 '小老虎总投注分': item.l,
                 '大老虎总投注分': item.k,
                 '完美(双)总投注分': item.m,
-                '幸运7总投注分': item.q,
-                '幸运7A总投注分': item.a,
+                '超级幸运7总投注分': item.q,
+                '幸运7总投注分': item.a,
                 '小老虎选手赢亏': item.l_yl,
                 '大老虎选手赢亏': item.k_yl,
                 '完美(双)选手赢亏': item.m_yl,
-                '幸运7赢亏': item.q_yl,
-                '幸运7A赢亏': item.a_yl,
+                '超级幸运7赢亏': item.q_yl,
+                '幸运7赢亏': item.a_yl,
                 '公司利润': item.company_yl
             }));
             

@@ -50,8 +50,8 @@
                     <th>和</th>
                     <th style="min-width: 80px">小龙虎</th>
                     <th style="min-width: 80px">大龙虎</th>
+                    <th style="min-width: 80px">超级幸运7</th>
                     <th style="min-width: 80px">幸运7</th>
-                    <th style="min-width: 80px">幸运7A</th>
                     <th style="min-width: 70px">完美</th>
                   </tr>
                 </thead>

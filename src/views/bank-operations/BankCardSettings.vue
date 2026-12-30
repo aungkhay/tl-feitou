@@ -125,7 +125,8 @@
                 <span v-else>-</span>
             </template>
             <template #item.actions="{ item }">
-                <v-btn size="small" color="success" variant="tonal" @click="editCard(item)"><v-icon>mdi-pencil</v-icon> 编辑</v-btn>
+                <v-btn size="small" color="success" variant="tonal"  :disabled="isDeleting" @click="editCard(item)"><v-icon>mdi-pencil</v-icon> 编辑</v-btn>
+                <v-btn class="ml-2" size="small" color="error" variant="tonal" :disabled="loading || isDeleting" @click="deleteTarget = item"><v-icon>mdi-delete</v-icon> 删除</v-btn>
             </template>
             <template #body.append>
                 <tr class="font-weight-bold bg-grey-lighten-2">
@@ -143,6 +144,20 @@
                 </tr>
             </template>
         </v-data-table-server>
+
+        <v-dialog :model-value="!!deleteTarget" max-width="450" persistent>
+            <v-card>
+                <v-card-title>删除银行卡</v-card-title>
+                <v-card-text>
+                    确定删除“{{ deleteTarget?.card_name }}”（{{ deleteTarget?.card_code }}）吗？删除后无法恢复。
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer />
+                    <v-btn :disabled="isDeleting" @click="deleteTarget = null">取消</v-btn>
+                    <v-btn color="error" :loading="isDeleting" :disabled="isDeleting" @click="deleteCard">确认删除</v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
 
         <v-dialog
             v-model="dialog"
@@ -273,7 +288,7 @@
 
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { GET_BANK_CARD, ADD_BANK_CARD, EDIT_BANK_CARD } from '../../js/api/bank_business';
+import { GET_BANK_CARD, ADD_BANK_CARD, EDIT_BANK_CARD, DELETE_BANK_CARD } from '../../js/api/bank_business';
 import { useVuelidate } from '@vuelidate/core';
 import { required, helpers } from '@vuelidate/validators';
 import { useToast } from 'vue-toastification';
@@ -315,7 +330,7 @@ const headers = ref([
     { title: '办公金额', value: 'office_amount', minWidth: 60 },
     { title: '卡状态', value: 'card_status', minWidth: 80 },
     { title: '操作人', value: 'optioner', minWidth: 80 },
-    { title: '操作', value: 'actions', fixed: 'end', minWidth: 100 },
+    { title: '操作', value: 'actions', fixed: 'end', minWidth: 190 },
 ]);
 
 const filters = ref({
@@ -337,6 +352,30 @@ const summary = ref({
     transfer_in_amount: 0,
     transfer_out_amount: 0,
 });
+
+const deleteTarget = ref(null);
+const isDeleting = ref(false);
+const deleteCard = async () => {
+    if (!deleteTarget.value || isDeleting.value) return;
+    isDeleting.value = true;
+    try {
+        const res = await DELETE_BANK_CARD(deleteTarget.value.Id);
+        if (res.code !== 200) {
+            toast.error(res.msg || '银行卡删除失败');
+            return;
+        }
+        deleteTarget.value = null;
+        toast.success(res.msg || '删除成功');
+        page.value = 1;
+        cards.value = [];
+        total.value = 0;
+        await getCards();
+    } catch (error) {
+        toast.error(error.message || '银行卡删除失败');
+    } finally {
+        isDeleting.value = false;
+    }
+};
 
 const isSaving = ref(false);
 const isExporting = ref(false);
@@ -532,7 +571,7 @@ const editCard = async (card) => {
 const onTableScroll = async (e) => {
     const isBottom = isReachBottom(e)
     if (!isBottom) return
-    if (loading.value || noMoreData.value) return
+    if (loading.value || isDeleting.value || noMoreData.value) return
 
     if (loading.value) {
         return

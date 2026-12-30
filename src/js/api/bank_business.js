@@ -234,3 +234,6 @@ export const BANK_STATISTICS_BY_PERIOD = async (card_status, startTime, endTime,
         pageSize: pageSize
     });
 }
+export const DELETE_BANK_CARD = async (id) => {
+    return await API.post(`${prefix}/bank_business/delete_bank_card`, { id });
+};

@@ -341,6 +341,9 @@
             </template>
             <template #item.actions="{ item }">
                 <v-btn :disabled="!$filters.check10MinuteAgo(item.option_time)" size="x-small" color="error" variant="tonal" @click="cancelAddSubstract(item)"><v-icon>mdi-undo</v-icon> 撤销</v-btn>
+                <v-btn v-if="['充值', '提款'].includes(item.option_type) && !item.trans_id && item.bank_card && !Number(item.is_revoke)"
+                    class="ml-1" size="x-small" color="primary" variant="tonal" :disabled="isCanceling"
+                    @click="openCardEdit(item)"><v-icon>mdi-pencil</v-icon> 修改</v-btn>
             </template>
             <template #body.append>
                 <tr class="font-weight-bold bg-grey-lighten-2 rounded-b-lg">
@@ -359,6 +362,41 @@
                 </tr>
             </tbody>
         </v-table> -->
+
+        <v-dialog :model-value="!!cardRecord" max-width="460" persistent>
+            <v-card v-if="cardRecord" title="修改银行卡">
+                <v-card-text>
+                    <v-table density="compact" class="bg-grey-lighten-4 rounded-lg mb-4">
+                        <tbody>
+                            <tr><td>台号</td><td>{{ cardRecord.group_nickname }}</td></tr>
+                            <tr><td>会员昵称</td><td>{{ cardRecord.playername }}</td></tr>
+                            <tr><td>操作类型</td><td>{{ cardRecord.option_type }}</td></tr>
+                            <tr><td>操作金额</td><td>{{ cardRecord.score }}</td></tr>
+                            <tr><td>工作日</td><td>{{ cardRecord.working_date }}</td></tr>
+                            <tr><td>操作时间</td><td>{{ cardRecord.option_time }}</td></tr>
+                            <tr><td>操作员</td><td>{{ cardRecord.optioner }}</td></tr>
+                            <tr><td>原银行卡</td><td>{{ cardRecord.bank_card }}</td></tr>
+                        </tbody>
+                    </v-table>
+                    <v-autocomplete v-model="newBankCard" :items="replacementCards" item-title="card_name"
+                        item-value="card_name" label="新银行卡" variant="outlined" density="comfortable"
+                        :disabled="savingCard" no-data-text="没有可选的银行卡" hide-details>
+                        <template #item="{ props, item }">
+                            <v-list-item v-bind="props" :subtitle="item.raw.card_type + ' · ' + item.raw.card_code" />
+                        </template>
+                    </v-autocomplete>
+                    <div v-if="newBankCard" class="mt-3 text-body-2">
+                        原卡{{ cardRecord.option_type === '充值' ? '扣除' : '增加' }} {{ cardRecord.score }}，
+                        新卡{{ cardRecord.option_type === '充值' ? '增加' : '扣除' }} {{ cardRecord.score }}。会员积分不变。
+                    </div>
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer />
+                    <v-btn variant="tonal" :disabled="savingCard" @click="cardRecord = null">取消</v-btn>
+                    <v-btn color="primary" variant="tonal" :loading="savingCard" :disabled="!newBankCard || savingCard" @click="saveCardEdit">确认修改</v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
 
         <v-dialog
             v-model="cancelAddSubstractDialog"
@@ -404,7 +442,7 @@
 
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch, getCurrentInstance, nextTick } from 'vue';
-import { GET_GROUP_NICKNAME, GET_GROUP_PLAYERS, GET_PLAYER_DETAIL, GET_SCORE_OPTION_RECORD, GET_SCORE_OPTION_TYPE, UNDO_OPTION_SCORE, GET_BANKCARD, PLAYER_FUZZY_QUERY } from '../../js/api/player_option';
+import { GET_GROUP_NICKNAME, GET_GROUP_PLAYERS, GET_PLAYER_DETAIL, GET_SCORE_OPTION_RECORD, GET_SCORE_OPTION_TYPE, UNDO_OPTION_SCORE, GET_BANKCARD, PLAYER_FUZZY_QUERY, CHANGE_SCORE_CARD } from '../../js/api/player_option';
 import { useUserStore } from '../../stores/user';
 import AddSubstractPoint from '../../components/home/AddSubstractPoint.vue';
 import SubstractAllPoint from '../../components/home/SubstractAllPoint.vue';
@@ -484,7 +522,7 @@ const headers2 = ref([
     { title: '操作员', key: 'optioner', sortable: false, minWidth: 100 },
     { title: '操作说明', key: 'memo', sortable: false, minWidth: 100 },
     { title: '银行卡', key: 'bank_card', sortable: false, minWidth: 100 },
-    { title: '操作', key: 'actions', sortable: false, fixed: 'end', minWidth: 100 },
+    { title: '操作', key: 'actions', sortable: false, fixed: 'end', minWidth: 150 },
 ]);
 const currentPage2 = ref(1);
 const itemsPerPage2 = ref(50);
@@ -799,6 +837,42 @@ watch(() => filters.value.search_player_name, async (newVal) => {
         getRecords1();
     }
 })
+
+const cardRecord = ref(null);
+const newBankCard = ref(null);
+const savingCard = ref(false);
+const replacementCards = computed(() => bankCards.value.filter(card =>
+    card.card_name && card.card_name !== cardRecord.value?.bank_card &&
+    ['正常', '1'].includes(String(card.card_status).trim())
+));
+
+const openCardEdit = (item) => {
+    cardRecord.value = item;
+    newBankCard.value = null;
+    getBankCards();
+};
+
+const saveCardEdit = async () => {
+    if (savingCard.value || !cardRecord.value || !newBankCard.value) return;
+    savingCard.value = true;
+    try {
+        const { Id, bank_card } = cardRecord.value;
+        const res = await CHANGE_SCORE_CARD(Id, bank_card, newBankCard.value);
+        if (res.code !== 200) {
+            toast.error(res.msg || res.message || '银行卡修改失败');
+            return;
+        }
+        const row = records2.value.find(record => record.Id === Id);
+        if (row) row.bank_card = res.data.bank_card;
+        cardRecord.value = null;
+        toast.success(res.msg);
+        getBankCards();
+    } catch (error) {
+        toast.error('银行卡修改失败，请稍后重试');
+    } finally {
+        savingCard.value = false;
+    }
+};
 
 const cancelAddSubstract = (item) => {
     selectedRecord2.value = item;

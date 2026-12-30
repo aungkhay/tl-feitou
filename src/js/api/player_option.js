@@ -130,6 +130,9 @@ export const GET_SCORE_OPTION_RECORD = async (group_nickname, option_type, optio
     });
 }
 
+export const CHANGE_SCORE_CARD = (id, old_bank_card, bank_card) =>
+    API.post(`${prefix}/player_option/change_score_card`, { id, old_bank_card, bank_card });
+
 /**
  * 积分全下
  * @param {string} group_nickname 群昵称(台号)

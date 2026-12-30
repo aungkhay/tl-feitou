@@ -204,7 +204,7 @@
                 <v-col cols="12" md="3" class="d-flex align-center">
                     <v-select
                         v-model="filters.option_type"
-                        :items="options"
+                        :items="recordTypes"
                         label="选择操作类型"
                         density="compact"
                         variant="outlined"
@@ -457,8 +457,9 @@ const isElectron = computed(() => userStore.isElectron);
 const toast = useToast();
 const bankCards = ref([]);
 const pageSizeOptions = computed(() => userStore.tablePageSize);
-const scoreOptionType = computed(() => userStore.operation_type);
-const options = computed(() => userStore.option1);
+const recordTypes = computed(() =>
+    userStore.option1.flatMap(type => type === '现金' ? ['充值', '提款'] : [type])
+);
 const groups = computed(() => userStore.groups);
 const players = ref([]);
 const virtualPlayers = computed(() => userStore.virtualPlayer);
@@ -697,6 +698,17 @@ const getRecords1 = async () => {
     }
 }
 
+const recordFilters = computed(() => [
+    filters.value.record2_group_nickname,
+    filters.value.option_type,
+    filters.value.optioner,
+    filters.value.start_date && filters.value.start_time ? moment(filters.value.start_date).format('YYYY-MM-DD') + ' ' + filters.value.start_time : null,
+    filters.value.end_date && filters.value.end_time ? moment(filters.value.end_date).format('YYYY-MM-DD') + ' ' + filters.value.end_time : null,
+    filters.value.player_name,
+    filters.value.is_virtual,
+    false, // is_transfer_score
+]);
+
 const getRecords2 = async () => {
     // if (!isReady2.value) return;
     loading2.value = true;
@@ -705,18 +717,7 @@ const getRecords2 = async () => {
             currentPage2.value = 1;
             records2.value = [];
         }
-        const res = await GET_SCORE_OPTION_RECORD(
-            filters.value.record2_group_nickname,
-            filters.value.option_type,
-            filters.value.optioner,
-            filters.value.start_date && filters.value.start_time ? moment(filters.value.start_date).format('YYYY-MM-DD') + ' ' + filters.value.start_time : null,
-            filters.value.end_date && filters.value.end_time ? moment(filters.value.end_date).format('YYYY-MM-DD') + ' ' + filters.value.end_time : null,
-            filters.value.player_name,
-            filters.value.is_virtual,
-            false, // is_transfer_score
-            currentPage2.value,
-            itemsPerPage2.value,
-        );
+        const res = await GET_SCORE_OPTION_RECORD(...recordFilters.value, currentPage2.value, itemsPerPage2.value);
         if (res.code == 200) {
             if (currentPage2.value === 1) {
                 records2.value = [];
@@ -943,41 +944,32 @@ const exportTable1 = async () => {
 const exportTable2 = async () => {
     isExportingTable2.value = true;
     try {
-        const res = await GET_SCORE_OPTION_RECORD(
-            filters.value.group_nickname,
-            filters.value.option_type,
-            filters.value.optioner,
-            filters.value.start_date && filters.value.start_time ? moment(filters.value.start_date).format('YYYY-MM-DD') + ' ' + filters.value.start_time : null,
-            filters.value.end_date && filters.value.end_time ? moment(filters.value.end_date).format('YYYY-MM-DD') + ' ' + filters.value.end_time : null,
-            filters.value.player_name,
-            filters.value.is_virtual,
-            1,
-            totalItems2.value,
-        );
-        if (res.code == 200) {
-            const data = res.data.record.map(item => ({
-                    '台号': item.group_nickname,
-                    '会员昵称': item.playername,
-                    '操作金额': item.score,
-                    '操作前金额': item.before_option_score,
-                    '操作类型': item.option_type,
-                    '工作日': proxy.$filters.formatDate(item.working_date),
-                    '操作时间': proxy.$filters.formatFullDate(item.option_time),
-                    '操作员': item.optioner,
-                    '操作说明': item.demo ? item.demo : '-'
-                })
-            );
-            exportExcel(data, `上下分-表格2-${formattedDate(new Date())}`);
-        } else {
-            toast.error(res.msg || '获取数据失败，无法导出表格2');
-            isExportingTable2.value = false;
-            return;
+        const params = recordFilters.value;
+        const rows = [];
+        for (let page = 1; ; page++) {
+            const res = await GET_SCORE_OPTION_RECORD(...params, page, 100);
+            if (res.code !== 200) {
+                toast.error(res.msg || '获取数据失败，无法导出表格2');
+                return;
+            }
+            rows.push(...res.data.list);
+            if (!res.data.list.length || rows.length >= res.data.total) break;
         }
+        const data = rows.map(item => ({
+            '台号': item.group_nickname,
+            '会员昵称': item.playername,
+            '操作金额': item.score,
+            '操作前金额': item.before_option_score,
+            '操作类型': item.option_type,
+            '工作日': proxy.$filters.formatDate(item.working_date),
+            '操作时间': proxy.$filters.formatFullDate(item.option_time),
+            '操作员': item.optioner,
+            '操作说明': item.memo || '-'
+        }));
+        exportExcel(data, `上下分-表格2-${formattedDate(new Date())}`);
     } catch (error) {
         console.log(error);
         toast.error('获取数据失败，无法导出表格2');
-        isExportingTable2.value = false;
-        return; 
     } finally {
         isExportingTable2.value = false;
     }
